@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Georgia',serif;background:#fafaf8;color:#2a2a2a;min-height:100vh}
+:root{--warm-white:#f5f3ee;--sage:#8a9e8a;--dark:#2a2a2a;--mid:#5a5a5a;--light:#9a9a9a;--border:#e8e4de;--accent:#6b7c5a}
+
+.header{background:white;border-bottom:1px solid var(--border);padding:0 2rem;position:sticky;top:0;z-index:100}
+.header-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-family:'Georgia',serif;font-size:20px;font-weight:400;letter-spacing:0.15em;color:var(--dark);text-transform:uppercase}
+.logo span{color:var(--sage)}
+.nav{display:flex;gap:2rem;align-items:center}
+.nav-link{font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:var(--mid);text-decoration:none;cursor:pointer;background:none;border:none;font-family:inherit}
+
+.cart-btn{background:var(--dark);color:white;border:none;padding:9px 16px;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;gap:9px;border-radius:2px;font-family:inherit}
+.cart-btn:hover{background:var(--accent)}
+.cart-count{background:var(--sage);color:white;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+
+.hero{background:white;padding:4rem 2rem 3rem;text-align:center;border-bottom:1px solid var(--border)}
+.hero-label{font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:var(--sage);margin-bottom:1rem;font-family:sans-serif}
+.hero-title{font-size:48px;font-weight:400;line-height:1.1;color:var(--dark);margin-bottom:1rem}
+.hero-title em{font-style:italic;color:var(--sage)}
+.hero-sub{font-size:14px;color:var(--light);max-width:400px;margin:0 auto;font-family:sans-serif}
+
+.section{max-width:1100px;margin:0 auto;padding:3rem 2rem}
+.section-label{font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:var(--light);margin-bottom:2rem;display:flex;align-items:center;gap:1rem;font-family:sans-serif}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.5rem}
+.product-card{background:white;border:1px solid var(--border);border-radius:4px;overflow:hidden;transition:transform 0.2s,box-shadow 0.2s}
+.product-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,0.08)}
+
+.product-img-wrap{height:220px;background:var(--warm-white);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.product-img-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.upload-trigger{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;background:white;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;z-index:2;box-shadow:0 1px 4px rgba(0,0,0,0.08)}
+.upload-trigger:hover{border-color:var(--sage)}
+.upload-trigger svg{width:11px;height:11px;stroke:var(--mid);stroke-width:2.5;stroke-linecap:round;fill:none}
+.file-input{display:none}
+.product-badge{position:absolute;top:10px;left:10px;background:var(--dark);color:white;font-size:10px;letter-spacing:0.1em;padding:4px 10px;text-transform:uppercase;border-radius:2px;z-index:2;font-family:sans-serif}
+
+.product-info{padding:1.25rem}
+.product-name{font-size:18px;font-weight:400;color:var(--dark);margin-bottom:4px}
+.product-breed{font-size:12px;color:var(--light);letter-spacing:0.05em;margin-bottom:12px;font-family:sans-serif}
+.product-footer{display:flex;align-items:center;justify-content:space-between}
+.product-price{font-size:16px;font-weight:400;color:var(--dark)}
+.add-btn{background:transparent;border:1px solid var(--dark);color:var(--dark);padding:7px 14px;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;transition:all 0.2s;border-radius:2px;font-family:sans-serif}
+.add-btn:hover{background:var(--dark);color:white}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;align-items:flex-start;justify-content:flex-end;padding-top:64px}
+.modal-overlay.open{display:flex}
+.cart-panel{background:white;width:420px;height:calc(100vh - 64px);overflow-y:auto;border-left:1px solid var(--border);display:flex;flex-direction:column}
+.cart-header{padding:1.5rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.cart-header h2{font-size:22px;font-weight:400}
+.close-btn{background:none;border:none;font-size:20px;cursor:pointer;color:var(--mid);padding:4px;line-height:1}
+.cart-items{flex:1;padding:1.5rem;display:flex;flex-direction:column;gap:1rem}
+.cart-item{display:flex;gap:1rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+.cart-item-img{width:64px;height:64px;background:var(--warm-white);border-radius:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;font-size:24px}
+.cart-item-img img{width:100%;height:100%;object-fit:cover}
+.cart-item-info{flex:1}
+.cart-item-name{font-size:16px;margin-bottom:2px}
+.cart-item-price{font-size:13px;color:var(--mid);font-family:sans-serif}
+.cart-item-qty{display:flex;align-items:center;gap:8px;margin-top:6px;font-family:sans-serif}
+.qty-btn{width:24px;height:24px;border:1px solid var(--border);background:none;cursor:pointer;font-size:14px;border-radius:2px}
+.qty-num{font-size:13px;min-width:20px;text-align:center}
+.remove-btn{background:none;border:none;color:var(--light);cursor:pointer;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;margin-left:auto;align-self:flex-start;font-family:sans-serif}
+
+.cart-footer{padding:1.5rem;border-top:1px solid var(--border)}
+.cart-total{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem}
+.cart-total-label{font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:var(--light);font-family:sans-serif}
+.cart-total-val{font-size:24px;font-weight:400}
+.checkout-form{display:flex;flex-direction:column;gap:1rem}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-label{font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--light);font-family:sans-serif}
+.form-input{border:1px solid var(--border);padding:10px 12px;font-size:14px;color:var(--dark);border-radius:2px;outline:none;background:var(--warm-white);font-family:sans-serif}
+.form-input:focus{border-color:var(--sage)}
+.form-textarea{resize:vertical;min-height:80px}
+.delivery-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.delivery-opt{border:1px solid var(--border);padding:12px;border-radius:3px;cursor:pointer;text-align:center;transition:all 0.2s;font-family:sans-serif}
+.delivery-opt.selected{border-color:var(--sage);background:#f0f4ee}
+.delivery-opt-icon{font-size:20px;margin-bottom:4px}
+.delivery-opt-label{font-size:12px;letter-spacing:0.05em;text-transform:uppercase;color:var(--mid)}
+.delivery-opt.selected .delivery-opt-label{color:var(--accent)}
+.address-field{overflow:hidden;max-height:0;transition:max-height 0.3s ease,opacity 0.3s ease;opacity:0}
+.address-field.show{max-height:200px;opacity:1}
+.checkout-btn{background:var(--dark);color:white;border:none;padding:14px;font-size:12px;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;width:100%;border-radius:2px;margin-top:0.5rem;font-family:sans-serif}
+.checkout-btn:hover{background:var(--accent)}
+.empty-cart{text-align:center;padding:3rem 1.5rem;color:var(--light);font-family:sans-serif}
+.empty-cart p{font-size:13px;margin-top:8px}
+.success-msg{background:#f0f4ee;border:1px solid #c5d5b5;border-radius:3px;padding:12px;text-align:center;font-size:13px;color:var(--accent);display:none;font-family:sans-serif}
+
+/* ===== RESPONSIVE MOBILE ===== */
+@media (max-width: 600px) {
+  /* Header */
+  .header{padding:0 1rem}
+  .header-inner{height:56px}
+  .logo{font-size:15px;letter-spacing:0.08em}
+  .nav{gap:0.75rem}
+  .nav-link{display:none}
+  .cart-btn{padding:7px 12px;font-size:11px;gap:6px}
+
+  /* Hero */
+  .hero{padding:2.5rem 1.25rem 2rem}
+  .hero-title{font-size:30px}
+  .hero-sub{font-size:13px}
+
+  /* Section */
+  .section{padding:1.75rem 1rem}
+
+  /* Product grid — 2 kolom di HP */
+  .products{grid-template-columns:repeat(2, 1fr);gap:0.75rem}
+  .product-img-wrap{height:150px}
+  .product-info{padding:0.75rem}
+  .product-name{font-size:14px}
+  .product-breed{font-size:10px;margin-bottom:8px}
+  .product-price{font-size:13px}
+  .add-btn{padding:6px 10px;font-size:10px}
+
+  /* Cart panel — full width di HP */
+  .modal-overlay{padding-top:56px;justify-content:center;align-items:flex-end}
+  .cart-panel{width:100%;height:92vh;border-left:none;border-top:1px solid var(--border);border-radius:16px 16px 0 0}
+  .cart-header{padding:1rem 1.25rem}
+  .cart-items{padding:1rem 1.25rem}
+  .cart-footer{padding:1rem 1.25rem}
+  .cart-total-val{font-size:20px}
+  .cart-item-img{width:52px;height:52px;font-size:20px}
+  .cart-item-name{font-size:14px}
+
+  /* Form */
+  .form-input{font-size:16px} /* cegah zoom otomatis di iOS */
+  .checkout-btn{padding:14px;font-size:12px}
+}
+
+@media (max-width: 380px) {
+  .products{grid-template-columns:1fr}
+  .hero-title{font-size:26px}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="logo">Ayo <span>Bandit</span> Store</div>
+    <div class="nav">
+      <button class="nav-link" onclick="scrollTo(0,0)">Beranda</button>
+      <button class="cart-btn" onclick="openCart()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+          <path d="M1 1h4l2.68 13.39a2 2 0 001.99 1.61h9.72a2 2 0 001.99-1.61L23 6H6"/>
+        </svg>
+        Keranjang
+        <span class="cart-count" id="cart-count">0</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="hero-label">Peternakan Pilihan Terpercaya</div>
+  <h1 class="hero-title">Kambing Sehat,<br><em>Berkualitas Tinggi</em></h1>
+  <p class="hero-sub">Pilihan terbaik untuk kurban, akikah, dan kebutuhan ternak Anda</p>
+</div>
+
+<div class="section">
+  <div class="section-label">Katalog Kambing</div>
+  <div class="products" id="products-grid"></div>
+</div>
+
+<div class="modal-overlay" id="cart-modal" onclick="closeCartOutside(event)">
+  <div class="cart-panel">
+    <div class="cart-header">
+      <h2>Keranjang Belanja</h2>
+      <button class="close-btn" onclick="closeCart()">&#x2715;</button>
+    </div>
+    <div class="cart-items" id="cart-items">
+      <div class="empty-cart"><div style="font-size:36px">🛒</div><p>Keranjang Anda masih kosong</p></div>
+    </div>
+    <div class="cart-footer" id="cart-footer" style="display:none">
+      <div class="cart-total">
+        <span class="cart-total-label">Total</span>
+        <span class="cart-total-val" id="cart-total">Rp 0</span>
+      </div>
+      <div class="checkout-form">
+        <div class="form-group">
+          <label class="form-label">Nama Pembeli</label>
+          <input class="form-input" id="buyer-name" type="text" placeholder="Nama lengkap Anda">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nomor Telepon</label>
+          <input class="form-input" id="buyer-phone" type="tel" placeholder="08xxxxxxxxxx">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Metode Pengambilan</label>
+          <div class="delivery-opts">
+            <div class="delivery-opt selected" id="opt-pickup" onclick="selectDelivery('pickup')">
+              <div class="delivery-opt-icon">🏪</div>
+              <div class="delivery-opt-label">Datang Langsung</div>
+            </div>
+            <div class="delivery-opt" id="opt-deliver" onclick="selectDelivery('deliver')">
+              <div class="delivery-opt-icon">🚚</div>
+              <div class="delivery-opt-label">Diantar</div>
+            </div>
+          </div>
+        </div>
+        <div class="address-field" id="address-field">
+          <div class="form-group">
+            <label class="form-label">Alamat Pengiriman</label>
+            <textarea class="form-input form-textarea" id="buyer-address" placeholder="Masukkan alamat lengkap Anda&#10;(Jalan, No. Rumah, RT/RW, Kelurahan, Kota)"></textarea>
+          </div>
+        </div>
+        <div class="success-msg" id="success-msg">&#10003; Pesanan berhasil dikirim! Kami akan segera menghubungi Anda.</div>
+        <button class="checkout-btn" onclick="checkout()">Pesan Sekarang</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const products=[
+  {id:1,name:'Kambing Etawa Jantan',breed:'Peranakan Etawa',price:3500000,weight:'35-40 kg',age:'1.5 tahun',badge:'Unggulan'},
+  {id:2,name:'Kambing Boer Betina',breed:'Boer Murni',price:4200000,weight:'40-45 kg',age:'2 tahun',badge:null},
+  {id:3,name:'Kambing Kacang Jantan',breed:'Kacang Lokal',price:1800000,weight:'20-25 kg',age:'1 tahun',badge:'Terjangkau'},
+  {id:4,name:'Kambing Saanen Betina',breed:'Saanen Perah',price:5500000,weight:'45-55 kg',age:'2.5 tahun',badge:'Premium'},
+  {id:5,name:'Domba Garut Jantan',breed:'Garut Priangan',price:3200000,weight:'30-38 kg',age:'1.5 tahun',badge:null},
+  {id:6,name:'Kambing Jawa Randu',breed:'Jawa Randu',price:2100000,weight:'22-28 kg',age:'1 tahun',badge:null},
+];
+let cart={},productImages={},deliveryMode='pickup';
+function formatRp(n){return'Rp '+n.toLocaleString('id-ID')}
+function renderProducts(){
+  document.getElementById('products-grid').innerHTML=products.map(p=>`
+    <div class="product-card">
+      <div class="product-img-wrap">
+        ${productImages[p.id]?`<img src="${productImages[p.id]}" alt="${p.name}">`:''}
+        ${p.badge?`<span class="product-badge">${p.badge}</span>`:''}
+        <div class="upload-trigger" onclick="triggerUpload(${p.id})" title="Tambah foto">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </div>
+        <input type="file" class="file-input" id="file-${p.id}" accept="image/*" onchange="handleFile(event,${p.id})">
+      </div>
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-breed">${p.breed} &middot; ${p.weight} &middot; ${p.age}</div>
+        <div class="product-footer">
+          <span class="product-price">${formatRp(p.price)}</span>
+          <button class="add-btn" onclick="addToCart(${p.id})">+ Keranjang</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function triggerUpload(id){document.getElementById('file-'+id).click()}
+function handleFile(e,id){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{productImages[id]=ev.target.result;renderProducts()};r.readAsDataURL(f)}
+function addToCart(id){cart[id]=(cart[id]||0)+1;updateCartUI();openCart()}
+function removeFromCart(id){delete cart[id];updateCartUI();renderCart()}
+function changeQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];updateCartUI();renderCart()}
+function updateCartUI(){document.getElementById('cart-count').textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
+function renderCart(){
+  const items=document.getElementById('cart-items'),footer=document.getElementById('cart-footer'),keys=Object.keys(cart);
+  if(!keys.length){items.innerHTML=`<div class="empty-cart"><div style="font-size:36px">🛒</div><p>Keranjang Anda masih kosong</p></div>`;footer.style.display='none';return}
+  footer.style.display='block';let total=0;
+  items.innerHTML=keys.map(id=>{const p=products.find(x=>x.id==id),qty=cart[id];total+=p.price*qty;
+    return`<div class="cart-item"><div class="cart-item-img">${productImages[p.id]?`<img src="${productImages[p.id]}">`:'🐐'}</div><div class="cart-item-info"><div class="cart-item-name">${p.name}</div><div class="cart-item-price">${formatRp(p.price)} / ekor</div><div class="cart-item-qty"><button class="qty-btn" onclick="changeQty(${id},-1)">&#8722;</button><span class="qty-num">${qty}</span><button class="qty-btn" onclick="changeQty(${id},1)">+</button><button class="remove-btn" onclick="removeFromCart(${id})">Hapus</button></div></div></div>`;
+  }).join('');
+  document.getElementById('cart-total').textContent=formatRp(total);
+}
+function openCart(){renderCart();document.getElementById('cart-modal').classList.add('open')}
+function closeCart(){document.getElementById('cart-modal').classList.remove('open')}
+function closeCartOutside(e){if(e.target===document.getElementById('cart-modal'))closeCart()}
+function selectDelivery(mode){
+  deliveryMode=mode;
+  document.getElementById('opt-pickup').classList.toggle('selected',mode==='pickup');
+  document.getElementById('opt-deliver').classList.toggle('selected',mode==='deliver');
+  document.getElementById('address-field').classList.toggle('show',mode==='deliver');
+}
+function checkout(){
+  const name=document.getElementById('buyer-name').value.trim(),phone=document.getElementById('buyer-phone').value.trim(),addr=document.getElementById('buyer-address').value.trim();
+  if(!name||!phone){alert('Mohon lengkapi nama dan nomor telepon Anda.');return}
+  if(deliveryMode==='deliver'&&!addr){alert('Mohon isi alamat pengiriman Anda.');return}
+  const msg=document.getElementById('success-msg');msg.style.display='block';setTimeout(()=>msg.style.display='none',4000);
+  const keys=Object.keys(cart);
+  let detail=keys.map(id=>{const p=products.find(x=>x.id==id);return`- ${p.name} x${cart[id]} = ${formatRp(p.price*cart[id])}`}).join('\n');
+  let total=keys.reduce((a,id)=>{const p=products.find(x=>x.id==id);return a+p.price*cart[id]},0);
+  let pesan=`Halo, saya ingin memesan:\n\n${detail}\n\n*Total: ${formatRp(total)}*\n\nNama: ${name}\nTelepon: ${phone}\nPengambilan: ${deliveryMode==='deliver'?'Diantar ke '+addr:'Datang Langsung'}`;
+  window.open('https://wa.me/6282130738315?text='+encodeURIComponent(pesan),'_blank');
+}
+renderProducts();
+</script>
+</body>
+</html>
